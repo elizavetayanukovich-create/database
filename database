@@ -1,0 +1,198 @@
+create table if not exists students (
+	id serial primary key,
+	first_name varchar(50),
+	last_name varchar(50),
+	email varchar(100)
+);
+
+create table if not exists teacher (
+	id serial primary key,
+	first_name varchar(50),
+	last_name varchar(50),
+	email varchar(100),
+	specialty varchar(100)
+);
+
+create table if not exists course (
+	id serial primary key,
+	title varchar(50),
+	price varchar(50),
+	teacher_id integer references teacher(id)
+);
+
+create table if not exists lessons (
+	id serial primary key,
+	title varchar(100),
+	duration_min integer,
+	course_id integer references course(id)
+);
+
+create table if not exists m2m_enrollment (
+	students_id integer references students(id),
+	course_id integer references course(id)
+);
+
+insert into m2m_enrollment (students_id, course_id) values
+(1, 1),
+(2, 3),
+(3, 3),
+(4, 4),
+(5, 5),
+(6, 6),
+(7, 7),
+(8, 8),
+(9, 9),
+(10, 10),
+(11, 5),
+(12, 6),
+(13, 4),
+(14, 7),
+(15, 6),
+(16, 1),
+(17, 3),
+(18, 3),
+(19, 4),
+(20, 5);
+
+select course.title, students.first_name, students.last_name
+from course
+	left join m2m_enrollment on course.id = m2m_enrollment.course_id
+	left join students on m2m_enrollment.students_id = students.id;
+
+create table if not exists student_teacher (
+	students_id integer references students(id),
+	teacher_id integer references teacher(id)
+);
+
+insert into student_teacher (students_id, teacher_id) values
+(1, 1),
+(2, 2),
+(3, 3),
+(4, 4),
+(5, 5),
+(6, 6),
+(7, 7),
+(8, 8),
+(9, 9),
+(10, 10),
+(11, 5),
+(12, 6),
+(13, 4),
+(14, 7),
+(15, 6),
+(16, 1),
+(17, 2),
+(18, 3),
+(19, 4),
+(20, 5);
+
+select teacher.id, teacher.first_name, teacher.last_name, students.first_name, students.last_name
+from teacher
+	right join student_teacher on teacher.id = student_teacher.teacher_id
+	right join students on student_teacher.students_id = students.id;
+
+insert into students (first_name, last_name, email)
+			values ('Назар', 'Алейников', 'nazaralein@gmail.com'),
+			('Мартин', 'Беленица', 'belenichamartin@gmail.com'),
+			('Денис', 'Бориков', 'borikovd@gmail.com'),
+			('Софья', 'Веренич', 'verenichsof@gmail.com'),
+			('Федор', 'Водопьянов', 'fedvodon@gmail.com'),
+			('Милана', 'Галецкая', 'galmilana@gmail.com'),
+			('Александр', 'Долгошей', 'dolgosheialeks@gmail.com'),
+			('Павел', 'Дракель', 'drakelpav@gmail.com'),
+			('Дмитрий', 'Друковский', 'drukdmitri@gmail.com'),
+			('Артур', 'Заяц', 'zartur@gmail.com'),
+			('Михаил', 'Кизевич', 'mishakizevich@gmail.com'),
+			('Ульяна', 'Король', 'korolyl@gmail.com'),
+			('Полина', 'Круглая', 'kruglaypol@gmail.com'),
+			('Алексей', 'Лапыш', 'lapishaleksey@gmail.com'),
+			('Екатерина', 'Левицкая', 'ekaterinalev@gmail.com'),
+			('Мария', 'Левковец', 'levkovetsmar@gmail.com'),
+			('Анастасия', 'Лемешевская', 'lemeshanastasia@gmail.com'),
+			('Евгения', 'Мисюро', 'micevgenia@gmail.com'),
+			('Артем', 'Носко', 'noskoartem@gmail.com'),
+			('Александр', 'Павлович', 'pavlovichalex@gmail.com');
+
+select id, first_name, last_name, email from students;
+
+insert into teacher (first_name, last_name, email, specialty)
+			values ('Алексей', 'Смирнов', 'alexey.smirnov@itacademy.ru', 'Python разработка'),
+			('Елена', 'Коваленко', 'elena.kovalenko@itacademy.ru', 'Java, Spring Boot'),
+			('Дмитрий', 'Волков', 'dmitry.volkov@itacademy.ru', 'Frontend (React)'),
+			('Мария', 'Тимофеева', 'maria.timofeeva@itacademy.ru', 'Базы данных, SQL'),
+			('Игорь', 'Морозов', 'igor.morozov@itacademy.ru', 'DevOps, Docker'),
+			('Ольга', 'Новикова', 'olga.novikova@itacademy.ru', 'Тестирование QA'),
+			('Сергей', 'Павлов', 'sergey.pavlov@itacademy.ru', 'C++ разработка'),
+			('Татьяна', 'Романова', 'tatiana.romanova@itacademy.ru', 'Data Science'),
+			('Андрей', 'Кузнецов', 'andrey.kuznetsov@itacademy.ru', 'Кибербезопасность'),
+			('Юлия', 'Соколова', 'yulia.sokolova@itacademy.ru', 'Golang разработка');
+
+select id, first_name, last_name, email, specialty from teacher;
+
+insert into course (title, price, teacher_id)
+			values ('Python с нуля до профи', 499.00, 1),
+			('Java для начинающих', 549.00, 2),
+			('Frontend: React мастер', 599.00, 3),
+			('SQL и базы данных', 399.00, 4),
+			('DevOps с нуля', 699.00, 5),
+			('QA тестирование', 449.00, 6),
+			('C++ для игр', 529.00, 7),
+			('Data Science старт', 799.00, 8),
+			('Кибербезопасность', 649.00, 9),
+			('Golang микросервисы', 689.00, 10);
+
+select id, title, price, teacher_id from course;
+
+update course set title = 'Помощь в трудоустройстве' where id = 3;
+
+insert into lessons (title, duration_min, course_id)
+			values
+			('Установка Python и IDE', 25, 1),
+			('Переменные и типы данных', 35, 1),
+			('Условные операторы', 30, 1),
+			('Циклы for и while', 40, 1),
+			('Функции', 45, 1),
+			('Установка JDK и IntelliJ', 30, 2),
+			('Основы синтаксиса Java', 40, 2),
+			('ООП: классы и объекты', 50, 2),
+			('Исключения', 35, 2),
+			('Настройка React проекта', 40, 3),
+			('Компоненты и пропсы', 35, 3),
+			('Состояние (useState)', 40, 3),
+			('Эффекты (useEffect)', 45, 3),
+			('SELECT запросы', 30, 4),
+			('JOIN объединения', 50, 4),
+			('Группировка и агрегация', 45, 4),
+			('Введение в Docker', 35, 5),
+			('Dockerfile и образы', 50, 5),
+			('Docker Compose', 45, 5),
+			('Виды тестирования', 30, 6),
+			('Составление тест-кейсов', 40, 6),
+			('Баг-репорты', 35, 6),
+			('Указатели и ссылки', 50, 7),
+			('Классы и наследование', 55, 7),
+			('Pandas основы', 45, 8),
+			('Визуализация данных', 50, 8),
+			('Основы шифрования', 40, 9),
+			('Сетевые атаки и защита', 55, 9),
+			('Горутины', 45, 10),
+			('Каналы (channels)', 50, 10);
+
+select title, duration_min, course_id from lessons	;
+
+delete from lessons where course_id = 3;
+
+
+select course.title, teacher.first_name, teacher.last_name
+from course
+inner join teacher on course.teacher_id = teacher.id;
+
+select course.title, lessons.title
+from lessons
+full join course on lessons.course_id = course.id;
+
+select teacher.first_name as teacher_name,
+       lessons.title AS lesson_title
+from teacher
+cross join lessons;
+
